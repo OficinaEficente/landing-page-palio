@@ -1,3 +1,4 @@
+const META_PIXEL_ID = "925792546368884";
 const META_GRAPH_VERSION = "v21.0";
 const DEFAULT_SOURCE_URL = "https://palio.oficinaeficiente.com.br/";
 const DEFAULT_CONTENT_NAME = "Curso Reparo Caixa Direcao Palio";
@@ -85,7 +86,7 @@ async function sendMetaEvent(env, event) {
   };
 
   const response = await fetch(
-    `https://graph.facebook.com/${META_GRAPH_VERSION}/${env.META_PIXEL_ID}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`,
+    `https://graph.facebook.com/${META_GRAPH_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(env.META_CAPI_TOKEN)}`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -99,7 +100,7 @@ async function sendMetaEvent(env, event) {
 
 async function handleTrack(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  if (!env.META_PIXEL_ID || !env.META_CAPI_TOKEN) {
+  if (!env.META_CAPI_TOKEN) {
     return json({ skipped: true, reason: "meta_not_configured" });
   }
 
@@ -156,7 +157,7 @@ async function handleTrack(request, env) {
 async function handleRioOneEvent(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env.RIOONE_WEBHOOK_SECRET) return json({ error: "rioone_secret_not_configured" }, 503);
-  if (!env.META_PIXEL_ID || !env.META_CAPI_TOKEN) return json({ error: "meta_not_configured" }, 503);
+  if (!env.META_CAPI_TOKEN) return json({ error: "meta_not_configured" }, 503);
 
   const bearer = readBearerToken(request);
   if (!bearer || !safeEqual(bearer, env.RIOONE_WEBHOOK_SECRET)) {
@@ -279,7 +280,7 @@ export default {
     if (url.pathname === "/api/rioone/events") return handleRioOneEvent(request, env);
 
     if (url.pathname === "/config.js") {
-      const cfg = { metaPixelId: env.META_PIXEL_ID || "" };
+      const cfg = { metaPixelId: META_PIXEL_ID };
       return new Response(`window.OE_CONFIG=${JSON.stringify(cfg)};`, {
         headers: {
           "content-type": "application/javascript; charset=utf-8",
